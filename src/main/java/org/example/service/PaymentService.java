@@ -16,23 +16,23 @@ public class PaymentService {
 
     private final Map<UUID, Payment> paymentsById;
     private final Map<UUID, Product> productsById;
-    private final OrderService orderService;
+    private final OrderDetails orderDetails;
     private final PaymentGateway paymentGateway;
 
     public PaymentService(
             Map<UUID, Payment> paymentsById,
             Map<UUID, Product> productsById,
-            OrderService orderService,
+            OrderDetails orderDetails,
             PaymentGateway paymentGateway) {
         if (paymentsById == null
                 || productsById == null
-                || orderService == null
+                || orderDetails == null
                 || paymentGateway == null) {
             throw new IllegalArgumentException("PaymentService dependencies cannot be null.");
         }
         this.paymentsById = paymentsById;
         this.productsById = productsById;
-        this.orderService = orderService;
+        this.orderDetails = orderDetails;
         this.paymentGateway = paymentGateway;
     }
 
@@ -40,7 +40,7 @@ public class PaymentService {
      * Processes payment for an order using the configured PaymentGateway (US23, US24, US25).
      */
     public Payment processOrderPayment(UUID userId, UUID orderId) {
-        Order order = orderService.getOrderDetails(userId, orderId);
+        Order order = orderDetails.getOrderDetails(userId, orderId);
         if (!order.isPayable()) {
             throw new IllegalStateException(
                     "Order is not payable (current status: " + order.getStatus() + ") (US23).");
