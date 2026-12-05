@@ -7,7 +7,7 @@ import org.example.model.entity.Order;
 import org.example.model.entity.Payment;
 import org.example.model.valueobject.Money;
 import org.example.model.valueobject.OrderItem;
-import org.example.service.InMemoryPaymentGateway;
+import org.example.service.GatewaySimulation;
 import org.example.service.OrderService;
 import org.example.service.PaymentService;
 
@@ -18,19 +18,19 @@ public class OrderCli {
 
     private final OrderService orderService;
     private final PaymentService paymentService;
-    private final InMemoryPaymentGateway paymentGateway;
+    private final GatewaySimulation simulation;
     private final ProfileCli profileCli;
     private final Scanner scanner;
 
     public OrderCli(
             OrderService orderService,
             PaymentService paymentService,
-            InMemoryPaymentGateway paymentGateway,
+            GatewaySimulation simulation,
             ProfileCli profileCli,
             Scanner scanner) {
         this.orderService = orderService;
         this.paymentService = paymentService;
-        this.paymentGateway = paymentGateway;
+        this.simulation = simulation;
         this.profileCli = profileCli;
         this.scanner = scanner;
     }
@@ -45,7 +45,7 @@ public class OrderCli {
             System.out.println("4. View Specific Order Details (US27)");
             System.out.println(
                     "5. Toggle Gateway Failure Simulation (currently: "
-                            + (paymentGateway.isSimulateFailure() ? "FAIL MODE" : "SUCCESS MODE")
+                            + (simulation.isSimulateFailure() ? "FAIL MODE" : "SUCCESS MODE")
                             + ")");
             System.out.println("0. Back");
             System.out.print("Select option: ");
@@ -58,10 +58,10 @@ public class OrderCli {
                     case "3" -> handleListUserOrders(userId);
                     case "4" -> handleViewOrderDetails(userId);
                     case "5" -> {
-                        paymentGateway.setSimulateFailure(!paymentGateway.isSimulateFailure());
+                        simulation.setSimulateFailure(!simulation.isSimulateFailure());
                         System.out.println(
                                 "Gateway simulation mode updated. Simulate failure = "
-                                        + paymentGateway.isSimulateFailure());
+                                        + simulation.isSimulateFailure());
                     }
                     case "0" -> back = true;
                     default -> System.out.println("Invalid option.");

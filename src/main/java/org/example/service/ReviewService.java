@@ -17,23 +17,23 @@ public class ReviewService {
 
     private final Map<UUID, List<Review>> reviewsByProductId;
     private final CatalogService catalogService;
-    private final OrderService orderService;
+    private final PurchaseHistory purchaseHistory;
     private final UserService userService;
 
     public ReviewService(
             Map<UUID, List<Review>> reviewsByProductId,
             CatalogService catalogService,
-            OrderService orderService,
+            PurchaseHistory purchaseHistory,
             UserService userService) {
         if (reviewsByProductId == null
                 || catalogService == null
-                || orderService == null
+                || purchaseHistory == null
                 || userService == null) {
             throw new IllegalArgumentException("ReviewService dependencies cannot be null.");
         }
         this.reviewsByProductId = reviewsByProductId;
         this.catalogService = catalogService;
-        this.orderService = orderService;
+        this.purchaseHistory = purchaseHistory;
         this.userService = userService;
     }
 
@@ -44,7 +44,7 @@ public class ReviewService {
         User user = userService.getRequiredUser(userId);
         Product product = catalogService.getProductDetails(productId);
 
-        if (!orderService.hasUserPurchasedProduct(userId, productId)) {
+        if (!purchaseHistory.hasUserPurchasedProduct(userId, productId)) {
             throw new IllegalStateException(
                     "Only customers who have purchased this product can submit a review or rating (US30, US31).");
         }
