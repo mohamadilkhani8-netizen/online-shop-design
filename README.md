@@ -1,16 +1,52 @@
-# Online Shop - Software Design Principles Project (Phase 1 - Part 2)
+# فروشگاه آنلاین | فاز دوم اصول طراحی نرم‌افزار
 
-## Project Architecture & Layers
-- `org.example.Main`: Entry point and in-memory dependency wiring
-- `org.example.model.enums`: Domain enumerations (`UserRole`, `OrderStatus`, `PaymentStatus`, `ProductSortOption`)
-- `org.example.model.valueobject`: Immutable self-validating Value Objects (`Money`, `Email`, `PhoneNumber`, `PasswordHash`, `Quantity`, `Rating`, `Address`, `CartItem`, `OrderItem`, `ProductFilterCriteria`)
-- `org.example.model.entity`: Domain Entities & ADTs (`User`, `Session`, `Category`, `Product`, `Cart`, `Order`, `Payment`, `Review`)
-- `org.example.service`: Application Services & Gateway Interface (`PaymentGateway`, `InMemoryPaymentGateway`, `AuthService`, `UserService`, `CatalogService`, `InventoryService`, `CartService`, `OrderService`, `PaymentService`, `ReviewService`)
-- `org.example.cli`: Terminal User Interface (`MainMenuCli`, `AuthCli`, `ProfileCli`, `CatalogCli`, `CartCli`, `OrderCli`, `AdminCli`)
+فروشگاه در ترمینال اجرا می‌شود. مشتری محصولات را می‌بیند، سبد تشکیل می‌دهد، نشانی انتخاب می‌کند و سفارش را می‌پردازد. مدیر، کاتالوگ، موجودی و سفارش‌ها را مدیریت می‌کند. Java 17، یک JVM و داده‌های درون‌حافظه‌ای مبنای طراحی‌اند. برنامه در هر اجرا با دادهٔ نمونه شروع می‌شود.
 
-## How to Run
-1. Open the `online-shop` folder in **IntelliJ IDEA** as a Maven project (JDK 17+).
-2. Run `org.example.Main`.
-3. Default seeded accounts:
-   - **Admin:** `admin@shop.ir` / `admin123`
-   - **Customer:** `ali@example.com` / `pass123`
+| عضو | شماره دانشجویی |
+|---|---|
+| محمدحسین ایلخانی | 40213034 |
+| سورنا خیابانی | 40213413 |
+
+## اجرا و آزمون
+
+با JDK 17 یا جدیدتر و Maven، در پوشه‌ای که `pom.xml` قرار دارد اجرا کنید.
+
+```sh
+mvn clean verify
+java -cp target/online-shop-1.0-SNAPSHOT.jar org.example.Main
+```
+
+برای اجرای تعاملی از IntelliJ نیز می‌توان همین پوشه را به‌عنوان پروژهٔ Maven باز کرد و `org.example.Main` را اجرا کرد. نقش مدیر با `admin@shop.ir` و گذرواژهٔ نمایشی `admin123`، و نقش مشتری با `ali@example.com` و `pass123` آماده است. برنامه شناسهٔ کتاب و لپ‌تاپ را ابتدای هر اجرا چاپ می‌کند.
+
+## بازتولید سناریوی امتیازی
+
+1. در منوی مهمان گزینهٔ ۲ را بزنید و به حساب مشتری نمونه وارد شوید. شناسهٔ **کتاب** همین اجرا را بردارید.
+2. منوی مشتری ۲ (سبد)، سپس ۲ (افزودن) را بزنید. شناسهٔ کتاب و تعداد ۲ را وارد کنید. با ۰ به منوی مشتری برگردید.
+3. گزینهٔ ۳ (سفارش‌ها)، سپس ۵ را بزنید تا حالت درگاه روی شکست باشد. گزینهٔ ۱ (ثبت سفارش) را بزنید. مبلغ باید ۱٬۷۰۰٬۰۰۰ ریال باشد. نشانی ۰ را انتخاب کنید و شناسهٔ سفارش چاپ‌شده را نگه دارید.
+4. در پاسخ به پرداخت فوری `y` بزنید. سفارش وارد وضعیت `PAYMENT_FAILED` می‌شود. در همین منو دوباره ۵ را بزنید تا حالت موفق فعال شود.
+5. گزینهٔ ۲ (پرداخت سفارش موجود) را بزنید و **همان شناسهٔ سفارش** را وارد کنید. وضعیت `PAID` می‌شود. تکرار همین پرداخت رد می‌شود. سبد خالی و موجودی کتاب ۱ است. برای دیدن موجودی از منوی کاتالوگ، جزئیات کتاب را باز کنید.
+
+## ساختار
+
+| مسیر | مسئولیت |
+|---|---|
+| `src/main/java/org/example/Main.java` | ساختن داده‌های نمایشی، سرویس‌ها و منوها |
+| `src/main/java/org/example/cli/` | ورودی و خروجی ترمینال و مسیریابی منو |
+| `src/main/java/org/example/model/` | موجودیت‌ها، مقادیر تغییرناپذیر و انواع شمارشی |
+| `src/main/java/org/example/service/` | ثبت سفارش، پرداخت، سبد، کاتالوگ، انبار، حساب و نظرها |
+| `src/main/resources/` | منابع همراه برنامه |
+| `src/test/java/org/example/` | ۶ آزمون دامنه، ۶ آزمون سرویس قبلی و ۳ آزمون جدید پرداخت |
+| `docs/diagrams/` | شش فایل XML اصلی؛ فایل کلاس شش صفحه دارد |
+| `docs/report/` | سورس XeLaTeX، مشخصات گروه، شکل‌های برداری |
+| `docs/design-report.pdf` | مستند طراحی و گزارش کار |
+| `.github/workflows/verify.yml` | اجرای آزمون‌های Maven هنگام Push و Pull Request |
+
+## ویرایش نمودار و گزارش
+
+در diagrams.net گزینهٔ **File → Open From → Device** را انتخاب کنید و یک XML از پوشهٔ نمودارها را باز کنید. صفحه‌های فایل کلاس در زبانه‌های پایین هستند. در صورت تغییر یک نمودار، همان صفحه را به PDF برداری صادر کنید و فایل متناظر در `docs/report/figures/` را جایگزین کنید. جدول تطبیق در راهنمای تحویل آمده است.
+
+در `docs/report/team.tex` نشانی واقعی مخزن و شرح تقسیم کار نهایی را ثبت کنید. از داخل پوشهٔ `docs/report` دستور `xelatex -halt-on-error report.tex` را دو بار اجرا کنید. فایل حاصل را به `docs/design-report.pdf` کپی کنید. در Overleaf نیز می‌توان پوشهٔ گزارش را به صورت ZIP وارد کرد، فایل اصلی را `report.tex` و کامپایلر را XeLaTeX گذاشت. قلم فارسی Noto Naskh Arabic یا Amiri و قلم لاتین DejaVu Sans یا TeX Gyre Heros لازم است.
+
+## گردش کار گروه
+
+هر شاخهٔ قابلیت از شاخهٔ شخصی صاحب آن ایجاد می‌شود و با PR به همان شاخه برمی‌گردد. سپس PR شاخهٔ شخصی به `develop` با بازبینی و تأیید عضو مقابل ادغام می‌شود. پس از اجرای آزمون‌ها، PR نهایی از `develop` به `main` می‌رود. هر پیام کامیت با نوع مجاز و یک خلاصهٔ امری انگلیسی نوشته شود.

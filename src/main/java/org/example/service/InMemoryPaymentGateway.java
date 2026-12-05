@@ -9,7 +9,7 @@ import org.example.model.valueobject.Money;
  * In-memory simulation of a PaymentGateway for testing both successful (US23)
  * and failed (US24) payment scenarios.
  */
-public class InMemoryPaymentGateway implements PaymentGateway {
+public class InMemoryPaymentGateway implements PaymentGateway, GatewaySimulation {
 
     private final Map<String, Money> successfulTransactions = new HashMap<>();
     private boolean simulateFailure = false;
@@ -36,10 +36,12 @@ public class InMemoryPaymentGateway implements PaymentGateway {
         return recorded != null && recorded.equals(expectedAmount);
     }
 
+    @Override
     public void setSimulateFailure(boolean simulateFailure) {
         this.simulateFailure = simulateFailure;
     }
 
+    @Override
     public boolean isSimulateFailure() {
         return simulateFailure;
     }

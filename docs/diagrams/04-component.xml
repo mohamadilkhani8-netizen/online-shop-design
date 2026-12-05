@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" compressed="false" type="device">
+  <diagram name="Component diagram / In-process dependencies" id="component">
+    <mxGraphModel grid="0" page="1" pageScale="1" pageWidth="1150" pageHeight="600" math="0" shadow="0" dx="1150" dy="600">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n1" parent="1" vertex="1" value="Component diagram / In-process dependencies" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=22;fontStyle=1;fontColor=#116961;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="20" y="4" width="1110" height="33" />
+        </mxCell>
+        <mxCell id="n2" parent="1" vertex="1" value="Arrows point from the consumer to its supplier. Boxes denote logical components packaged together in the same Java artifact." style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=left;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=14;fontStyle=0;fontColor=#496074;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="20" y="39" width="1110" height="22" />
+        </mxCell>
+        <mxCell id="main" parent="1" vertex="1" value="" style="rounded=0;arcSize=14;html=1;whiteSpace=wrap;strokeWidth=1.6;strokeColor=#21364D;fillColor=#EDF3FA;dashed=0;">
+          <mxGeometry as="geometry" x="25" y="96" width="260" height="116" />
+        </mxCell>
+        <mxCell id="n3" parent="main" vertex="1" value="«component»&lt;br&gt;Application bootstrap&lt;br&gt;Main" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=16;fontStyle=0;fontColor=#21364D;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="4" y="1" width="252" height="114" />
+        </mxCell>
+        <mxCell id="cli" parent="1" vertex="1" value="" style="rounded=0;arcSize=14;html=1;whiteSpace=wrap;strokeWidth=1.6;strokeColor=#21364D;fillColor=#EDF3FA;dashed=0;">
+          <mxGeometry as="geometry" x="440" y="96" width="270" height="116" />
+        </mxCell>
+        <mxCell id="n4" parent="cli" vertex="1" value="«component»&lt;br&gt;Terminal UI&lt;br&gt;org.example.cli" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=16;fontStyle=0;fontColor=#21364D;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="4" y="1" width="262" height="114" />
+        </mxCell>
+        <mxCell id="svc" parent="1" vertex="1" value="" style="rounded=0;arcSize=14;html=1;whiteSpace=wrap;strokeWidth=1.6;strokeColor=#21364D;fillColor=#EDF3FA;dashed=0;">
+          <mxGeometry as="geometry" x="440" y="338" width="270" height="128" />
+        </mxCell>
+        <mxCell id="n5" parent="svc" vertex="1" value="«component»&lt;br&gt;Shop application services&lt;br&gt;org.example.service" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=16;fontStyle=0;fontColor=#21364D;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="4" y="1" width="262" height="126" />
+        </mxCell>
+        <mxCell id="model" parent="1" vertex="1" value="" style="rounded=0;arcSize=14;html=1;whiteSpace=wrap;strokeWidth=1.6;strokeColor=#21364D;fillColor=#E9F5F2;dashed=0;">
+          <mxGeometry as="geometry" x="850" y="338" width="270" height="128" />
+        </mxCell>
+        <mxCell id="n6" parent="model" vertex="1" value="«component»&lt;br&gt;Domain model&lt;br&gt;entity / valueobject / enums" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=16;fontStyle=0;fontColor=#21364D;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="4" y="1" width="262" height="126" />
+        </mxCell>
+        <mxCell id="adapter" parent="1" vertex="1" value="" style="rounded=0;arcSize=14;html=1;whiteSpace=wrap;strokeWidth=1.6;strokeColor=#21364D;fillColor=#E9F5F2;dashed=0;">
+          <mxGeometry as="geometry" x="25" y="338" width="260" height="128" />
+        </mxCell>
+        <mxCell id="n7" parent="adapter" vertex="1" value="«component»&lt;br&gt;Gateway simulator&lt;br&gt;InMemoryPaymentGateway" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=16;fontStyle=0;fontColor=#21364D;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="4" y="1" width="252" height="126" />
+        </mxCell>
+        <mxCell id="n8" edge="1" parent="1" value="" source="main" target="cli" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=1.0;exitY=0.4827586206896552;exitPerimeter=0;entryX=0.0;entryY=0.4827586206896552;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="285" y="152" />
+            <mxPoint as="targetPoint" x="440" y="152" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n9" parent="1" vertex="1" value="wire and start" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="287" y="127" width="151" height="22" />
+        </mxCell>
+        <mxCell id="n10" edge="1" parent="1" value="" source="cli" target="svc" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="575.0" y="212" />
+            <mxPoint as="targetPoint" x="575.0" y="338" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n11" parent="1" vertex="1" value="service calls" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="580.0" y="264.0" width="155" height="22" />
+        </mxCell>
+        <mxCell id="n12" edge="1" parent="1" value="" source="svc" target="model" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=1.0;exitY=0.4375;exitPerimeter=0;entryX=0.0;entryY=0.4375;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="710" y="394" />
+            <mxPoint as="targetPoint" x="850" y="394" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n13" parent="1" vertex="1" value="domain operations" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="712" y="369" width="136" height="22" />
+        </mxCell>
+        <mxCell id="n14" edge="1" parent="1" value="" source="svc" target="adapter" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=0.0;exitY=0.5625;exitPerimeter=0;entryX=1.0;entryY=0.5625;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="440" y="410" />
+            <mxPoint as="targetPoint" x="285" y="410" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n15" parent="1" vertex="1" value="via PaymentGateway" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="290" y="380" width="145" height="22" />
+        </mxCell>
+        <mxCell id="n16" edge="1" parent="1" value="" source="cli" target="adapter" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=0.0;exitY=0.7672413793103449;exitPerimeter=0;entryX=1.0;entryY=0.1015625;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="440" y="185" />
+            <mxPoint as="targetPoint" x="285" y="351" />
+            <Array as="points">
+              <mxPoint x="350" y="185" />
+              <mxPoint x="350" y="351" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n17" parent="1" vertex="1" value="GatewaySimulation" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="290" y="249" width="150" height="22" />
+        </mxCell>
+        <mxCell id="n18" edge="1" parent="1" value="" source="main" target="adapter" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=0.49615384615384617;exitY=1.0;exitPerimeter=0;entryX=0.49615384615384617;entryY=0.0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="154" y="212" />
+            <mxPoint as="targetPoint" x="154" y="338" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n19" parent="1" vertex="1" value="construct" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="20" y="255" width="124" height="22" />
+        </mxCell>
+        <mxCell id="n20" edge="1" parent="1" value="" source="main" target="svc" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=0.9384615384615385;exitY=1.0;exitPerimeter=0;entryX=0.24814814814814815;entryY=0.0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="269" y="212" />
+            <mxPoint as="targetPoint" x="507" y="338" />
+            <Array as="points">
+              <mxPoint x="269" y="288" />
+              <mxPoint x="507" y="288" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n21" parent="1" vertex="1" value="wire stores" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="486" y="266" width="99" height="22" />
+        </mxCell>
+        <mxCell id="n22" edge="1" parent="1" value="" source="cli" target="model" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.6;strokeColor=#536D7D;startArrow=none;startFill=1;endArrow=open;endFill=1;dashed=1;exitX=1.0;exitY=0.6206896551724138;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="710" y="168" />
+            <mxPoint as="targetPoint" x="985" y="338" />
+            <Array as="points">
+              <mxPoint x="985" y="168" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n23" parent="1" vertex="1" value="display domain objects" style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=13;fontStyle=0;fontColor=#496074;fillColor=#FFFFFF;strokeColor=none;">
+          <mxGeometry as="geometry" x="777" y="140" width="183" height="22" />
+        </mxCell>
+        <mxCell id="n24" parent="1" vertex="1" value="PaymentService depends on PaymentGateway. The simulator supplies that contract.&lt;br&gt;Main injects shared maps; services and the gateway also own process-local state." style="text;html=1;whiteSpace=wrap;overflow=hidden;connectable=0;spacing=0;align=center;verticalAlign=middle;fontFamily=DejaVu Sans;fontSize=16;fontStyle=0;fontColor=#496074;fillColor=none;strokeColor=none;">
+          <mxGeometry as="geometry" x="35" y="507" width="1070" height="62" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

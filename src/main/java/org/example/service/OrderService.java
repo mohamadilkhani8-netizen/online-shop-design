@@ -1,6 +1,5 @@
 package org.example.service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -19,7 +18,7 @@ import org.example.model.valueobject.OrderItem;
  * Application Service managing order creation (checkout), customer order history,
  * and admin order management (US20-US22, US26, US27, US36).
  */
-public class OrderService {
+public class OrderService implements OrderDetails, PurchaseHistory {
 
     private final Map<UUID, Order> ordersById;
     private final Map<UUID, Product> productsById;
@@ -79,18 +78,9 @@ public class OrderService {
 
         validateCartItemsStock(cart);
 
-        List<OrderItem> snapshotItems = new ArrayList<>();
-        for (CartItem cartItem : cart.getItems()) {
-            // Preserve the same price/name snapshot shown in the cart and checkout preview.
-            // Live stock and product availability were already validated above.
-            OrderItem orderItem =
-                    new OrderItem(
-                            cartItem.getProductId(),
-                            cartItem.getProductName(),
-                            cartItem.getUnitPrice(),
-                            cartItem.getQuantity());
-            snapshotItems.add(orderItem);
-        }
+        List<OrderItem> snapshotItems = cart.getItems().stream()
+                .map(OrderItem::fromCartItem)
+                .toList();
 
         Order order = new Order(UUID.randomUUID(), userId, snapshotItems, selectedAddress);
         ordersById.put(order.getId(), order);
@@ -111,6 +101,7 @@ public class OrderService {
     /**
      * Retrieves details of a specific order, enforcing ownership or admin role (US27).
      */
+    @Override
     public Order getOrderDetails(UUID requesterId, UUID orderId) {
         User requester = userService.getRequiredUser(requesterId);
         Order order = getRequiredOrder(orderId);
@@ -138,6 +129,7 @@ public class OrderService {
     /**
      * Checks whether a user has at least one PAID or SHIPPED order containing the product (US30, US31).
      */
+    @Override
     public boolean hasUserPurchasedProduct(UUID userId, UUID productId) {
         return ordersById.values().stream()
                 .filter(o -> o.isOwnedBy(userId))
