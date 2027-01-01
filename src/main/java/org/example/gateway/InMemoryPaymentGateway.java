@@ -1,9 +1,10 @@
-package org.example.service;
+package org.example.gateway;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 import org.example.model.valueobject.Money;
+import org.example.repository.TransactionRepository;
+import org.example.service.GatewaySimulation;
+import org.example.service.PaymentGateway;
 
 /**
  * In-memory simulation of a PaymentGateway for testing both successful (US23)
@@ -11,8 +12,12 @@ import org.example.model.valueobject.Money;
  */
 public class InMemoryPaymentGateway implements PaymentGateway, GatewaySimulation {
 
-    private final Map<String, Money> successfulTransactions = new HashMap<>();
-    private boolean simulateFailure = false;
+    private final TransactionRepository transactions;
+    private boolean simulateFailure;
+
+    public InMemoryPaymentGateway(TransactionRepository transactions) {
+        this.transactions = java.util.Objects.requireNonNull(transactions);
+    }
 
     @Override
     public String charge(UUID orderId, Money amount) {
@@ -23,7 +28,7 @@ public class InMemoryPaymentGateway implements PaymentGateway, GatewaySimulation
             return null;
         }
         String gatewayRef = "GW-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        successfulTransactions.put(gatewayRef, amount);
+        transactions.record(gatewayRef, amount);
         return gatewayRef;
     }
 
@@ -32,7 +37,7 @@ public class InMemoryPaymentGateway implements PaymentGateway, GatewaySimulation
         if (gatewayRef == null || expectedAmount == null) {
             return false;
         }
-        Money recorded = successfulTransactions.get(gatewayRef);
+        Money recorded = transactions.amountFor(gatewayRef).orElse(null);
         return recorded != null && recorded.equals(expectedAmount);
     }
 

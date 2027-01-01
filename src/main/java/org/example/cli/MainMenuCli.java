@@ -45,7 +45,13 @@ public class MainMenuCli {
         System.out.println("====================================================");
 
         while (running) {
-            User currentUser = getLoggedInUserOrNull();
+            User currentUser;
+            try {
+                currentUser = getLoggedInUserOrNull();
+            } catch (RuntimeException failure) {
+                System.out.println("[Session Error] " + failure.getMessage());
+                return;
+            }
             if (currentUser == null) {
                 running = showGuestMenu();
             } else if (currentUser.isAdmin()) {
@@ -140,7 +146,7 @@ public class MainMenuCli {
         }
         try {
             return authService.getAuthenticatedUser(currentSessionToken);
-        } catch (RuntimeException e) {
+        } catch (IllegalStateException e) {
             currentSessionToken = null;
             return null;
         }

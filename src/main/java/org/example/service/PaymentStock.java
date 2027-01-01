@@ -1,22 +1,23 @@
 package org.example.service;
 
-import java.util.Map;
-import java.util.UUID;
+import java.util.List;
 import org.example.model.entity.Order;
 import org.example.model.entity.Product;
-import org.example.model.valueobject.OrderItem;
+import org.example.repository.ProductRepository;
 
 /** Handles stock checks and deductions for the single-threaded checkout process. */
 final class PaymentStock {
-    private final Map<UUID, Product> productsById;
+    private final ProductRepository products;
 
-    PaymentStock(Map<UUID, Product> productsById) {
-        this.productsById = productsById;
+    PaymentStock(ProductRepository products) {
+        this.products = products;
     }
 
-    void ensureAvailable(Order order) {
-        for (OrderItem item : order.getItems()) {
-            Product product = productsById.get(item.getProductId());
+    record Deduction(Product product, int quantity) {}
+
+    List<Deduction> plan(Order order) {
+        return order.getItems().stream().map(item -> {
+            Product product = products.findById(item.getProductId()).orElse(null);
             if (product == null || !product.isPurchasable()) {
                 throw new IllegalStateException(
                         "Product '" + item.getProductNameSnapshot() + "' is no longer purchasable.");
@@ -25,13 +26,15 @@ final class PaymentStock {
                 throw new IllegalStateException(
                         "Insufficient stock for '" + product.getName() + "'.");
             }
-        }
+            return new Deduction(product, item.getQuantity().value());
+        }).toList();
     }
 
-    void deduct(Order order) {
-        for (OrderItem item : order.getItems()) {
-            Product product = productsById.get(item.getProductId());
-            product.reduceStock(item.getQuantity().value());
+    void deduct(List<Deduction> deductions) {
+        for (Deduction deduction : deductions) {
+            Product product = deduction.product();
+            product.reduceStock(deduction.quantity());
+            products.save(product);
         }
     }
 }
