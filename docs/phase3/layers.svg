@@ -1,0 +1,40 @@
+<svg width="960" height="552" viewBox="0 0 960 552" xmlns="http://www.w3.org/2000/svg"><title>Online shop phase 3 request and repository boundaries</title><defs><marker id="end" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#29385c"/></marker></defs>
+<rect x="10" y="10" width="640" height="97" rx="7" fill="#f4f9fc" stroke="#7291ab" stroke-width="1.7"/>
+<text x="330" y="39" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#006d70" text-anchor="middle">CLI controllers</text>
+<text x="330" y="66" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">MainMenuCli  ·  AuthCli  ·  ProfileCli  ·  CatalogCli</text>
+<text x="330" y="89" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">CartCli  ·  OrderCli  ·  AdminCli</text>
+<rect x="10" y="157" width="640" height="112" rx="7" fill="#f4f9fc" stroke="#7291ab" stroke-width="1.7"/>
+<text x="330" y="186" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#006d70" text-anchor="middle">Services</text>
+<text x="330" y="213" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">Auth  ·  User  ·  Catalog  ·  Cart  ·  Inventory  ·  Review</text>
+<text x="330" y="236" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">Order  ·  Payment  ·  Simulation</text>
+<rect x="10" y="327" width="640" height="102" rx="7" fill="#f4f9fc" stroke="#7291ab" stroke-width="1.7"/>
+<text x="330" y="356" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#006d70" text-anchor="middle">Repository interfaces</text>
+<text x="330" y="383" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">User  ·  Session  ·  Recovery  ·  Category  ·  Product  ·  Cart</text>
+<text x="330" y="406" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">Order  ·  Payment  ·  Review  ·  StockLog  ·  Transaction</text>
+<rect x="10" y="476" width="640" height="70" rx="7" fill="#f4f9fc" stroke="#7291ab" stroke-width="1.7"/>
+<text x="330" y="505" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#006d70" text-anchor="middle">Memory implementations</text>
+<text x="330" y="532" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">One instance per repository, shared across services</text>
+<rect x="710" y="10" width="240" height="97" rx="7" fill="#f4f9fc" stroke="#7291ab" stroke-width="1.7"/>
+<text x="830" y="39" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#006d70" text-anchor="middle">Main</text>
+<text x="830" y="66" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">Creates and injects</text>
+<text x="830" y="89" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">all dependencies</text>
+<rect x="710" y="157" width="240" height="112" rx="7" fill="#f4f9fc" stroke="#7291ab" stroke-width="1.7"/>
+<text x="830" y="186" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#006d70" text-anchor="middle">Domain</text>
+<text x="830" y="213" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">Entities, values,</text>
+<text x="830" y="236" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">state transitions</text>
+<rect x="710" y="327" width="240" height="102" rx="7" fill="#f4f9fc" stroke="#7291ab" stroke-width="1.7"/>
+<text x="830" y="356" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#006d70" text-anchor="middle">Payment gateway</text>
+<text x="830" y="383" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">Charge and verify</text>
+<text x="830" y="406" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">transaction references</text>
+<path d="M330 107V156" stroke="#29385c" stroke-width="1.8" stroke-dasharray="0" fill="none" marker-end="url(#end)"/>
+<text x="411" y="137" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">request</text>
+<path d="M330 269V326" stroke="#29385c" stroke-width="1.8" stroke-dasharray="0" fill="none" marker-end="url(#end)"/>
+<text x="410" y="304" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">read / save</text>
+<path d="M330 476V430" stroke="#29385c" stroke-width="1.8" stroke-dasharray="6" fill="none" marker-end="url(#end)"/>
+<text x="414" y="458" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#1e2846" text-anchor="middle">implements</text>
+<path d="M650 202H709" stroke="#29385c" stroke-width="1.8" stroke-dasharray="0" fill="none" marker-end="url(#end)"/>
+<path d="M650 248H677V350H709" stroke="#29385c" stroke-width="1.8" stroke-dasharray="0" fill="none" marker-end="url(#end)"/>
+<path d="M710 405H651" stroke="#29385c" stroke-width="1.8" stroke-dasharray="0" fill="none" marker-end="url(#end)"/>
+<path d="M710 59H651" stroke="#29385c" stroke-width="1.8" stroke-dasharray="6" fill="none" marker-end="url(#end)"/>
+<text x="826" y="497" font-family="Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#1e2846" text-anchor="middle">Dashed arrows</text>
+<text x="826" y="522" font-family="Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#1e2846" text-anchor="middle">wiring / implementation</text></svg>

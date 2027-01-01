@@ -1,8 +1,5 @@
 package org.example;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
 import java.util.UUID;
 import org.example.cli.AdminCli;
@@ -12,55 +9,77 @@ import org.example.cli.CatalogCli;
 import org.example.cli.MainMenuCli;
 import org.example.cli.OrderCli;
 import org.example.cli.ProfileCli;
-import org.example.model.entity.Cart;
+import org.example.gateway.InMemoryPaymentGateway;
 import org.example.model.entity.Category;
-import org.example.model.entity.Order;
-import org.example.model.entity.Payment;
 import org.example.model.entity.Product;
-import org.example.model.entity.Review;
 import org.example.model.entity.User;
 import org.example.model.valueobject.Address;
 import org.example.model.valueobject.Money;
 import org.example.model.valueobject.PhoneNumber;
+import org.example.repository.CartRepository;
+import org.example.repository.CategoryRepository;
+import org.example.repository.OrderRepository;
+import org.example.repository.PaymentRepository;
+import org.example.repository.ProductRepository;
+import org.example.repository.RecoveryRepository;
+import org.example.repository.ReviewRepository;
+import org.example.repository.SessionRepository;
+import org.example.repository.StockLogRepository;
+import org.example.repository.TransactionRepository;
+import org.example.repository.UserRepository;
+import org.example.repository.memory.MemoryCartRepository;
+import org.example.repository.memory.MemoryCategoryRepository;
+import org.example.repository.memory.MemoryOrderRepository;
+import org.example.repository.memory.MemoryPaymentRepository;
+import org.example.repository.memory.MemoryProductRepository;
+import org.example.repository.memory.MemoryRecoveryRepository;
+import org.example.repository.memory.MemoryReviewRepository;
+import org.example.repository.memory.MemorySessionRepository;
+import org.example.repository.memory.MemoryStockLogRepository;
+import org.example.repository.memory.MemoryTransactionRepository;
+import org.example.repository.memory.MemoryUserRepository;
 import org.example.service.AuthService;
 import org.example.service.CartService;
 import org.example.service.CatalogService;
-import org.example.service.InMemoryPaymentGateway;
 import org.example.service.InventoryService;
 import org.example.service.OrderService;
 import org.example.service.PaymentService;
 import org.example.service.ReviewService;
+import org.example.service.SimulationService;
 import org.example.service.UserService;
 
 /**
- * Application entry point wiring in-memory maps, services, and CLI controllers.
+ * Application entry point wiring repositories, services, and CLI controllers.
  */
 public class Main {
 
     public static void main(String[] args) {
-        // 1. In-Memory Data Stores (Maps)
-        Map<UUID, User> usersById = new HashMap<>();
-        Map<UUID, Category> categoriesById = new HashMap<>();
-        Map<UUID, Product> productsById = new HashMap<>();
-        Map<UUID, Cart> cartsByUserId = new HashMap<>();
-        Map<UUID, Order> ordersById = new HashMap<>();
-        Map<UUID, Payment> paymentsById = new HashMap<>();
-        Map<UUID, List<Review>> reviewsByProductId = new HashMap<>();
+        // 1. Share a single instance of each repository across services.
+        UserRepository users = new MemoryUserRepository();
+        CategoryRepository categories = new MemoryCategoryRepository();
+        ProductRepository products = new MemoryProductRepository();
+        CartRepository carts = new MemoryCartRepository();
+        ReviewRepository reviews = new MemoryReviewRepository();
+        OrderRepository orders = new MemoryOrderRepository();
+        PaymentRepository payments = new MemoryPaymentRepository();
+        SessionRepository sessions = new MemorySessionRepository();
+        StockLogRepository logs = new MemoryStockLogRepository();
+        RecoveryRepository codes = new MemoryRecoveryRepository();
+        TransactionRepository transactions = new MemoryTransactionRepository();
 
-        // 2. Service Layer Wiring (Dependency Injection)
-        AuthService authService = new AuthService(usersById);
-        UserService userService = new UserService(usersById, authService);
+        AuthService authService = new AuthService(users, sessions, codes);
+        UserService userService = new UserService(users, authService);
         CatalogService catalogService =
-                new CatalogService(productsById, categoriesById, userService);
-        InventoryService inventoryService = new InventoryService(productsById, userService);
-        CartService cartService = new CartService(cartsByUserId, productsById, userService);
+                new CatalogService(products, categories, userService);
+        InventoryService inventoryService = new InventoryService(products, logs, userService);
+        CartService cartService = new CartService(carts, products, userService);
         OrderService orderService =
-                new OrderService(ordersById, productsById, cartService, userService);
-        InMemoryPaymentGateway paymentGateway = new InMemoryPaymentGateway();
+                new OrderService(orders, products, cartService, userService);
+        InMemoryPaymentGateway paymentGateway = new InMemoryPaymentGateway(transactions);
         PaymentService paymentService =
-                new PaymentService(paymentsById, productsById, orderService, paymentGateway);
+                new PaymentService(payments, products, orders, orderService, paymentGateway);
         ReviewService reviewService =
-                new ReviewService(reviewsByProductId, catalogService, orderService, userService);
+                new ReviewService(reviews, products, catalogService, orderService, userService);
 
         // 3. Seed Sample Data for Immediate Testing
         seedInitialData(authService, userService, catalogService);
@@ -72,7 +91,7 @@ public class Main {
         CatalogCli catalogCli = new CatalogCli(catalogService, reviewService, scanner);
         CartCli cartCli = new CartCli(cartService, scanner);
         OrderCli orderCli =
-                new OrderCli(orderService, paymentService, paymentGateway, profileCli, scanner);
+                new OrderCli(orderService, paymentService, new SimulationService(paymentGateway), profileCli, scanner);
         AdminCli adminCli =
                 new AdminCli(catalogService, inventoryService, orderService, scanner);
 

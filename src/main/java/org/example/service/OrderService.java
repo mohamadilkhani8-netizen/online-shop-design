@@ -1,9 +1,8 @@
 package org.example.service;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.example.model.entity.Cart;
 import org.example.model.entity.Order;
 import org.example.model.entity.Product;
@@ -13,6 +12,8 @@ import org.example.model.valueobject.Address;
 import org.example.model.valueobject.CartItem;
 import org.example.model.valueobject.Money;
 import org.example.model.valueobject.OrderItem;
+import org.example.repository.OrderRepository;
+import org.example.repository.ProductRepository;
 
 /**
  * Application Service managing order creation (checkout), customer order history,
@@ -20,24 +21,24 @@ import org.example.model.valueobject.OrderItem;
  */
 public class OrderService implements OrderDetails, PurchaseHistory {
 
-    private final Map<UUID, Order> ordersById;
-    private final Map<UUID, Product> productsById;
+    private final OrderRepository orders;
+    private final ProductRepository products;
     private final CartService cartService;
     private final UserService userService;
 
     public OrderService(
-            Map<UUID, Order> ordersById,
-            Map<UUID, Product> productsById,
+            OrderRepository orders,
+            ProductRepository products,
             CartService cartService,
             UserService userService) {
-        if (ordersById == null
-                || productsById == null
+        if (orders == null
+                || products == null
                 || cartService == null
                 || userService == null) {
             throw new IllegalArgumentException("OrderService dependencies cannot be null.");
         }
-        this.ordersById = ordersById;
-        this.productsById = productsById;
+        this.orders = orders;
+        this.products = products;
         this.cartService = cartService;
         this.userService = userService;
     }
@@ -83,8 +84,8 @@ public class OrderService implements OrderDetails, PurchaseHistory {
                 .toList();
 
         Order order = new Order(UUID.randomUUID(), userId, snapshotItems, selectedAddress);
-        ordersById.put(order.getId(), order);
-        cart.clear();
+        orders.save(order);
+        cartService.clearCart(userId);
         return order;
     }
 
@@ -93,9 +94,7 @@ public class OrderService implements OrderDetails, PurchaseHistory {
      */
     public List<Order> getUserOrders(UUID userId) {
         userService.getRequiredUser(userId);
-        return ordersById.values().stream()
-                .filter(o -> o.isOwnedBy(userId))
-                .collect(Collectors.toList());
+        return orders.byOwner(userId);
     }
 
     /**
@@ -116,14 +115,8 @@ public class OrderService implements OrderDetails, PurchaseHistory {
      * Lists all store orders for Admin, optionally filtered by OrderStatus (US36).
      */
     public List<Order> getAllOrdersForAdmin(UUID adminId, OrderStatus statusFilter) {
-        User admin = userService.getRequiredUser(adminId);
-        if (!admin.isAdmin()) {
-            throw new IllegalStateException(
-                    "Access denied: Only admins can view all store orders (US36).");
-        }
-        return ordersById.values().stream()
-                .filter(o -> statusFilter == null || o.getStatus() == statusFilter)
-                .collect(Collectors.toList());
+        userService.requireAdmin(adminId, "Access denied: Only admins can view all store orders (US36).");
+        return orders.byStatus(statusFilter);
     }
 
     /**
@@ -131,20 +124,14 @@ public class OrderService implements OrderDetails, PurchaseHistory {
      */
     @Override
     public boolean hasUserPurchasedProduct(UUID userId, UUID productId) {
-        return ordersById.values().stream()
-                .filter(o -> o.isOwnedBy(userId))
-                .filter(
-                        o ->
-                                o.getStatus() == OrderStatus.PAID
-                                        || o.getStatus() == OrderStatus.SHIPPED)
-                .anyMatch(o -> o.containsProduct(productId));
+        return orders.containsProduct(userId, productId, Set.of(OrderStatus.PAID, OrderStatus.SHIPPED));
     }
 
     public Order getRequiredOrder(UUID orderId) {
         if (orderId == null) {
             throw new IllegalArgumentException("Order ID cannot be null.");
         }
-        Order order = ordersById.get(orderId);
+        Order order = orders.findById(orderId).orElse(null);
         if (order == null) {
             throw new IllegalArgumentException("Order does not exist: " + orderId);
         }
@@ -153,7 +140,7 @@ public class OrderService implements OrderDetails, PurchaseHistory {
 
     private void validateCartItemsStock(Cart cart) {
         for (CartItem item : cart.getItems()) {
-            Product product = productsById.get(item.getProductId());
+            Product product = products.findById(item.getProductId()).orElse(null);
             if (product == null || !product.isPurchasable()) {
                 throw new IllegalStateException(
                         "Product '" + item.getProductName() + "' is no longer available (US20).");

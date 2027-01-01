@@ -1,16 +1,7 @@
 package org.example.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import org.example.model.entity.Cart;
+import org.example.gateway.InMemoryPaymentGateway;
 import org.example.model.entity.Category;
 import org.example.model.entity.Order;
 import org.example.model.entity.Payment;
@@ -24,8 +15,35 @@ import org.example.model.valueobject.Address;
 import org.example.model.valueobject.Money;
 import org.example.model.valueobject.PhoneNumber;
 import org.example.model.valueobject.ProductFilterCriteria;
+import org.example.repository.CartRepository;
+import org.example.repository.CategoryRepository;
+import org.example.repository.OrderRepository;
+import org.example.repository.PaymentRepository;
+import org.example.repository.ProductRepository;
+import org.example.repository.RecoveryRepository;
+import org.example.repository.ReviewRepository;
+import org.example.repository.SessionRepository;
+import org.example.repository.StockLogRepository;
+import org.example.repository.TransactionRepository;
+import org.example.repository.UserRepository;
+import org.example.repository.memory.MemoryCartRepository;
+import org.example.repository.memory.MemoryCategoryRepository;
+import org.example.repository.memory.MemoryOrderRepository;
+import org.example.repository.memory.MemoryPaymentRepository;
+import org.example.repository.memory.MemoryProductRepository;
+import org.example.repository.memory.MemoryRecoveryRepository;
+import org.example.repository.memory.MemoryReviewRepository;
+import org.example.repository.memory.MemorySessionRepository;
+import org.example.repository.memory.MemoryStockLogRepository;
+import org.example.repository.memory.MemoryTransactionRepository;
+import org.example.repository.memory.MemoryUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Integration & unit tests for Application Services covering US1 through US36.
@@ -49,25 +67,29 @@ class OnlineShopServiceTest {
 
     @BeforeEach
     void setUp() {
-        Map<UUID, User> usersById = new HashMap<>();
-        Map<UUID, Category> categoriesById = new HashMap<>();
-        Map<UUID, Product> productsById = new HashMap<>();
-        Map<UUID, Cart> cartsByUserId = new HashMap<>();
-        Map<UUID, Order> ordersById = new HashMap<>();
-        Map<UUID, Payment> paymentsById = new HashMap<>();
-        Map<UUID, List<Review>> reviewsByProductId = new HashMap<>();
+        UserRepository users = new MemoryUserRepository();
+        CategoryRepository categories = new MemoryCategoryRepository();
+        ProductRepository products = new MemoryProductRepository();
+        CartRepository carts = new MemoryCartRepository();
+        ReviewRepository reviews = new MemoryReviewRepository();
+        OrderRepository orders = new MemoryOrderRepository();
+        PaymentRepository payments = new MemoryPaymentRepository();
+        SessionRepository sessions = new MemorySessionRepository();
+        StockLogRepository logs = new MemoryStockLogRepository();
+        RecoveryRepository codes = new MemoryRecoveryRepository();
+        TransactionRepository transactions = new MemoryTransactionRepository();
 
-        authService = new AuthService(usersById);
-        userService = new UserService(usersById, authService);
-        catalogService = new CatalogService(productsById, categoriesById, userService);
-        inventoryService = new InventoryService(productsById, userService);
-        cartService = new CartService(cartsByUserId, productsById, userService);
-        orderService = new OrderService(ordersById, productsById, cartService, userService);
-        paymentGateway = new InMemoryPaymentGateway();
+        authService = new AuthService(users, sessions, codes);
+        userService = new UserService(users, authService);
+        catalogService = new CatalogService(products, categories, userService);
+        inventoryService = new InventoryService(products, logs, userService);
+        cartService = new CartService(carts, products, userService);
+        orderService = new OrderService(orders, products, cartService, userService);
+        paymentGateway = new InMemoryPaymentGateway(transactions);
         paymentService =
-                new PaymentService(paymentsById, productsById, orderService, paymentGateway);
+                new PaymentService(payments, products, orders, orderService, paymentGateway);
         reviewService =
-                new ReviewService(reviewsByProductId, catalogService, orderService, userService);
+                new ReviewService(reviews, products, catalogService, orderService, userService);
 
         admin =
                 authService.registerAdmin(
