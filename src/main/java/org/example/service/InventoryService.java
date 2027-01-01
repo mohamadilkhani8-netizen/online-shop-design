@@ -1,13 +1,11 @@
 package org.example.service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.example.model.entity.Product;
-import org.example.model.entity.User;
+import org.example.repository.ProductRepository;
+import org.example.repository.StockLogRepository;
 
 /**
  * Application Service for Admin inventory viewing, low-stock alerts, and stock adjustments (US28, US29).
@@ -16,15 +14,16 @@ public class InventoryService {
 
     public static final int LOW_STOCK_THRESHOLD = 5;
 
-    private final Map<UUID, Product> productsById;
+    private final ProductRepository products;
     private final UserService userService;
-    private final List<String> stockAuditLogs = new ArrayList<>();
+    private final StockLogRepository stockAuditLogs;
 
-    public InventoryService(Map<UUID, Product> productsById, UserService userService) {
-        if (productsById == null || userService == null) {
+    public InventoryService(ProductRepository products, StockLogRepository logs, UserService userService) {
+        if (products == null || logs == null || userService == null) {
             throw new IllegalArgumentException("Dependencies cannot be null.");
         }
-        this.productsById = productsById;
+        this.products = products;
+        this.stockAuditLogs = logs;
         this.userService = userService;
     }
 
@@ -33,12 +32,7 @@ public class InventoryService {
      */
     public List<Product> viewInventory(UUID adminId, UUID optionalCategoryId) {
         verifyAdmin(adminId);
-        return productsById.values().stream()
-                .filter(
-                        p ->
-                                optionalCategoryId == null
-                                        || p.getCategoryId().equals(optionalCategoryId))
-                .collect(Collectors.toList());
+        return products.inCategory(optionalCategoryId);
     }
 
     /**
@@ -46,9 +40,7 @@ public class InventoryService {
      */
     public List<Product> getLowStockProducts(UUID adminId) {
         verifyAdmin(adminId);
-        return productsById.values().stream()
-                .filter(p -> p.isLowStock(LOW_STOCK_THRESHOLD))
-                .collect(Collectors.toList());
+        return products.lowStock(LOW_STOCK_THRESHOLD);
     }
 
     /**
@@ -59,7 +51,7 @@ public class InventoryService {
         if (productId == null) {
             throw new IllegalArgumentException("Product ID cannot be null.");
         }
-        Product product = productsById.get(productId);
+        Product product = products.findById(productId).orElse(null);
         if (product == null) {
             throw new IllegalArgumentException("Product not found (US29): " + productId);
         }
@@ -75,18 +67,16 @@ public class InventoryService {
                         oldStock,
                         product.getStock(),
                         delta);
-        stockAuditLogs.add(logEntry);
+        products.save(product);
+        stockAuditLogs.append(logEntry);
     }
 
     public List<String> getStockAuditLogs(UUID adminId) {
         verifyAdmin(adminId);
-        return List.copyOf(stockAuditLogs);
+        return stockAuditLogs.entries();
     }
 
     private void verifyAdmin(UUID adminId) {
-        User user = userService.getRequiredUser(adminId);
-        if (!user.isAdmin()) {
-            throw new IllegalStateException("Access denied: Only admins can manage inventory (US28, US29).");
-        }
+        userService.requireAdmin(adminId, "Access denied: Only admins can manage inventory (US28, US29).");
     }
 }

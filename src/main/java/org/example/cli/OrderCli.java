@@ -7,7 +7,7 @@ import org.example.model.entity.Order;
 import org.example.model.entity.Payment;
 import org.example.model.valueobject.Money;
 import org.example.model.valueobject.OrderItem;
-import org.example.service.GatewaySimulation;
+import org.example.service.SimulationService;
 import org.example.service.OrderService;
 import org.example.service.PaymentService;
 
@@ -18,14 +18,14 @@ public class OrderCli {
 
     private final OrderService orderService;
     private final PaymentService paymentService;
-    private final GatewaySimulation simulation;
+    private final SimulationService simulation;
     private final ProfileCli profileCli;
     private final Scanner scanner;
 
     public OrderCli(
             OrderService orderService,
             PaymentService paymentService,
-            GatewaySimulation simulation,
+            SimulationService simulation,
             ProfileCli profileCli,
             Scanner scanner) {
         this.orderService = orderService;
@@ -58,7 +58,7 @@ public class OrderCli {
                     case "3" -> handleListUserOrders(userId);
                     case "4" -> handleViewOrderDetails(userId);
                     case "5" -> {
-                        simulation.setSimulateFailure(!simulation.isSimulateFailure());
+                        simulation.toggleFailure();
                         System.out.println(
                                 "Gateway simulation mode updated. Simulate failure = "
                                         + simulation.isSimulateFailure());
