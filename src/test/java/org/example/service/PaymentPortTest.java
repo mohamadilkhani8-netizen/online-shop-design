@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.example.gateway.InMemoryPaymentGateway;
 import org.example.model.entity.Order;
 import org.example.model.entity.Payment;
 import org.example.model.entity.Product;
@@ -14,6 +15,12 @@ import org.example.model.valueobject.Money;
 import org.example.model.valueobject.OrderItem;
 import org.example.model.valueobject.PhoneNumber;
 import org.example.model.valueobject.Quantity;
+import org.example.repository.OrderRepository;
+import org.example.repository.PaymentRepository;
+import org.example.repository.ProductRepository;
+import org.example.repository.memory.MemoryOrderRepository;
+import org.example.repository.memory.MemoryProductRepository;
+import org.example.repository.memory.MemoryTransactionRepository;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,12 +40,17 @@ class PaymentPortTest {
             assertEquals(order.getId(), orderId);
             return order;
         };
-        return new PaymentService(attempts, Map.of(book.getId(), book), reader, gateway);
+        ProductRepository products = new MemoryProductRepository();
+        products.save(book);
+        OrderRepository orders = new MemoryOrderRepository();
+        orders.save(order);
+        PaymentRepository payments = value -> attempts.put(value.getId(), value);
+        return new PaymentService(payments, products, orders, reader, gateway);
     }
 
     @Test
     void twoAttemptsProduceTheDocumentedSnapshot() {
-        InMemoryPaymentGateway gateway = new InMemoryPaymentGateway();
+        InMemoryPaymentGateway gateway = new InMemoryPaymentGateway(new MemoryTransactionRepository());
         GatewaySimulation mode = gateway;
         PaymentService payments = service(gateway);
         mode.setSimulateFailure(true);
@@ -84,7 +96,7 @@ class PaymentPortTest {
     @Test
     void insufficientStockStopsPaymentBeforeCreatingAnAttempt() {
         book.adjustStock(-2);
-        PaymentService payments = service(new InMemoryPaymentGateway());
+        PaymentService payments = service(new InMemoryPaymentGateway(new MemoryTransactionRepository()));
         assertThrows(IllegalStateException.class,
                 () -> payments.processOrderPayment(customer, order.getId()));
         assertTrue(attempts.isEmpty());

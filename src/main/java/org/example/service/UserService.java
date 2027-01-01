@@ -1,26 +1,26 @@
 package org.example.service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.example.model.entity.User;
 import org.example.model.valueobject.Address;
 import org.example.model.valueobject.Email;
 import org.example.model.valueobject.PhoneNumber;
+import org.example.repository.UserRepository;
 
 /**
  * Application Service managing user profiles and shipping addresses (US5, US6, US7).
  */
 public class UserService {
 
-    private final Map<UUID, User> usersById;
+    private final UserRepository users;
     private final AuthService authService;
 
-    public UserService(Map<UUID, User> usersById, AuthService authService) {
-        if (usersById == null || authService == null) {
+    public UserService(UserRepository users, AuthService authService) {
+        if (users == null || authService == null) {
             throw new IllegalArgumentException("Dependencies cannot be null.");
         }
-        this.usersById = usersById;
+        this.users = users;
         this.authService = authService;
     }
 
@@ -42,21 +42,25 @@ public class UserService {
 
         authService.ensureUniqueCredentials(email, phone, userId);
         user.updateProfile(newFullName, email, phone);
+        users.save(user);
     }
 
     public void addAddress(UUID userId, Address address) {
         User user = getRequiredUser(userId);
         user.addAddress(address);
+        users.save(user);
     }
 
     public void editAddress(UUID userId, int index, Address updatedAddress) {
         User user = getRequiredUser(userId);
         user.updateAddress(index, updatedAddress);
+        users.save(user);
     }
 
     public void deleteAddress(UUID userId, int index) {
         User user = getRequiredUser(userId);
         user.removeAddress(index);
+        users.save(user);
     }
 
     public List<Address> listAddresses(UUID userId) {
@@ -68,10 +72,16 @@ public class UserService {
         if (userId == null) {
             throw new IllegalArgumentException("User ID cannot be null.");
         }
-        User user = usersById.get(userId);
+        User user = users.findById(userId).orElse(null);
         if (user == null) {
             throw new IllegalArgumentException("User not found with ID: " + userId);
         }
         return user;
+    }
+
+    public void requireAdmin(UUID userId, String deniedMessage) {
+        if (!getRequiredUser(userId).isAdmin()) {
+            throw new IllegalStateException(deniedMessage);
+        }
     }
 }

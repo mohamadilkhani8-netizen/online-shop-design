@@ -1,30 +1,31 @@
 package org.example.service;
 
-import java.util.Map;
 import java.util.UUID;
 import org.example.model.entity.Cart;
 import org.example.model.entity.Product;
 import org.example.model.valueobject.Money;
 import org.example.model.valueobject.Quantity;
+import org.example.repository.CartRepository;
+import org.example.repository.ProductRepository;
 
 /**
  * Application Service coordinating shopping cart operations (US15-US19).
  */
 public class CartService {
 
-    private final Map<UUID, Cart> cartsByUserId;
-    private final Map<UUID, Product> productsById;
+    private final CartRepository carts;
+    private final ProductRepository products;
     private final UserService userService;
 
     public CartService(
-            Map<UUID, Cart> cartsByUserId,
-            Map<UUID, Product> productsById,
+            CartRepository carts,
+            ProductRepository products,
             UserService userService) {
-        if (cartsByUserId == null || productsById == null || userService == null) {
+        if (carts == null || products == null || userService == null) {
             throw new IllegalArgumentException("CartService dependencies cannot be null.");
         }
-        this.cartsByUserId = cartsByUserId;
-        this.productsById = productsById;
+        this.carts = carts;
+        this.products = products;
         this.userService = userService;
     }
 
@@ -38,6 +39,7 @@ public class CartService {
         Cart cart = getOrCreateCart(userId);
         verifyCartOwnership(cart, userId);
         cart.addItem(product, quantity);
+        carts.save(cart);
     }
 
     /**
@@ -60,6 +62,7 @@ public class CartService {
         Cart cart = getOrCreateCart(userId);
         verifyCartOwnership(cart, userId);
         cart.updateItemQuantity(productId, newQuantity, product.getStock());
+        carts.save(cart);
     }
 
     /**
@@ -70,6 +73,7 @@ public class CartService {
         Cart cart = getOrCreateCart(userId);
         verifyCartOwnership(cart, userId);
         cart.removeItem(productId);
+        carts.save(cart);
     }
 
     /**
@@ -80,6 +84,7 @@ public class CartService {
         Cart cart = getOrCreateCart(userId);
         verifyCartOwnership(cart, userId);
         cart.clear();
+        carts.save(cart);
     }
 
     public Money calculateCartTotal(UUID userId) {
@@ -88,14 +93,18 @@ public class CartService {
     }
 
     private Cart getOrCreateCart(UUID userId) {
-        return cartsByUserId.computeIfAbsent(userId, id -> new Cart(UUID.randomUUID(), id));
+        return carts.findByOwner(userId).orElseGet(() -> {
+            Cart created = new Cart(UUID.randomUUID(), userId);
+            carts.save(created);
+            return created;
+        });
     }
 
     private Product getRequiredProduct(UUID productId) {
         if (productId == null) {
             throw new IllegalArgumentException("Product ID cannot be null.");
         }
-        Product product = productsById.get(productId);
+        Product product = products.findById(productId).orElse(null);
         if (product == null) {
             throw new IllegalArgumentException("Product not found: " + productId);
         }
